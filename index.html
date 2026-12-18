@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>СНТ «МЕРИДИАН» — Кабинет</title><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}body{background:#eef3f8;color:#1e293b;display:flex;flex-direction:column;align-items:center;padding:16px}
+.hdr,.card{width:100%;max-width:440px;border-radius:14px;padding:18px;margin-bottom:14px}
+.hdr{background:linear-gradient(135deg,#0f3d68,#1b5e9e);color:#fff}.hdr small{color:#ffd166;font-weight:700;font-size:11px}
+.card{background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.08)}label{display:block;font-size:13px;font-weight:700;color:#475569;margin:10px 0 5px}
+input{width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:16px}
+.btn{width:100%;padding:13px;background:#16a34a;color:#fff;border:none;border-radius:9px;font-size:16px;font-weight:700;margin-top:14px;cursor:pointer}
+.btn-o{background:#e2e8f0;color:#334155;font-size:14px;padding:10px}.err{color:#dc2626;font-size:13px;font-weight:700;margin-top:10px;text-align:center;display:none}
+.mbox{background:#0f2537;border-radius:10px;padding:14px;text-align:center;margin:12px 0}.mval{font:800 28px monospace;color:#38bdf8}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
+.bal{margin-top:12px;padding:12px;border-radius:9px;display:flex;justify-content:space-between;font-weight:800;font-size:16px}
+.ok{background:#dcfce7;color:#166534}.debt{background:#fee2e2;color:#991b1b}.hi{font-size:13px;padding:7px 0;border-bottom:1px solid #f1f5f9}
+</style></head><body>
+<div class="hdr"><small>САДОВОДЧЕСКОЕ ТОВАРИЩЕСТВО</small><h2>СНТ «МЕРИДИАН»</h2><div>Личный кабинет учёта электроэнергии</div></div>
+<div id="lb" class="card"><label>Логин участка</label><input id="il" placeholder="uch72"><label>Пароль</label><input id="ip" type="password" placeholder="Пароль">
+<button class="btn" onclick="go()">Войти</button><div id="er" class="err">Неверный логин или пароль</div></div>
+<div id="db" style="display:none;width:100%;max-width:440px"><div class="card">
+<div style="display:flex;justify-content:space-between;font-weight:700"><span id="pt" style="color:#1e40af"></span><span id="ptf" style="color:#64748b"></span></div>
+<div class="mbox"><small style="color:#94a3b8">ПОКАЗАНИЯ СЧЁТЧИКА (кВт·ч)</small><div class="mval" id="pto">0.00</div></div>
+<div class="row"><span>Расход за месяц:</span><b id="pmo">0.00 кВт·ч</b></div>
+<div class="row"><span>Начислено за месяц:</span><b id="pru">0.00 ₽</b></div>
+<div class="row"><span>Обновлено:</span><b id="pup">—</b></div>
+<div id="bb" class="bal ok"><span id="bl">Баланс:</span><span id="pb">0.00 ₽</span></div></div>
+<div class="card"><b style="color:#0f3d68">Последние операции</b><div id="hl" style="margin-top:8px"></div></div>
+<div style="font-size:12px;color:#64748b;text-align:center">Оплата производится лично у председателя СНТ.</div>
+<button class="btn btn-o" onclick="localStorage.clear();location.reload()">Выйти</button></div>
+<script>
+async function h256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function go(sl,sh){const l=(sl||il.value).trim().toLowerCase(),p=sh?"":ip.value.trim().toUpperCase();er.style.display="none";
+if(!l||(!p&&!sh)){er.style.display="block";return}const h=sh||await h256(l+":"+p);
+try{const r=await fetch("cab_data/"+h+".json?t="+Date.now());if(!r.ok)throw 0;const d=await r.json();
+localStorage.setItem("sl",l);localStorage.setItem("sh",h);lb.style.display="none";db.style.display="block";
+pt.textContent="Аллея "+d.alley+" • Участок №"+d.number;ptf.textContent="Тариф: "+Number(d.tariff).toFixed(2)+" ₽";
+pto.textContent=Number(d.tot).toFixed(2);pmo.textContent=Number(d.mon).toFixed(2)+" кВт·ч";pru.textContent=Number(d.rub).toFixed(2)+" ₽";pup.textContent=d.updated;
+const b=Number(d.bal);bb.className="bal "+(b<0?"debt":"ok");bl.textContent=b<0?"Задолженность:":"Баланс (остаток):";pb.textContent=Math.abs(b).toFixed(2)+" ₽";
+hl.innerHTML=(d.history&&d.history.length)?d.history.map(x=>"<div class=hi>"+x+"</div>").join(""):"<div class=hi>Операций нет</div>";
+}catch(e){er.style.display="block";localStorage.clear()}}
+window.onload=()=>{if(localStorage.getItem("sl"))go(localStorage.getItem("sl"),localStorage.getItem("sh"))}
+</script></body></html>
