@@ -29,7 +29,7 @@ input{width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:9px;font-
 async function h256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function go(sl,sh){const l=(sl||il.value).trim().toLowerCase(),p=sh?"":ip.value.trim().toUpperCase();er.style.display="none";
 if(!l||(!p&&!sh)){er.style.display="block";return}const h=sh||await h256(l+":"+p);
-try{const r=await fetch("cab_data/"+h+".json?t="+Date.now());if(!r.ok)throw 0;const d=await r.json();
+try{const r=await fetch("cab_data/all.json?t="+Date.now());if(!r.ok)throw 0;const all=await r.json();const d=all[h];if(!d)throw 0;
 localStorage.setItem("sl",l);localStorage.setItem("sh",h);lb.style.display="none";db.style.display="block";
 pt.textContent="Аллея "+d.alley+" • Участок №"+d.number;ptf.textContent="Тариф: "+Number(d.tariff).toFixed(2)+" ₽";
 pto.textContent=Number(d.tot).toFixed(2);pmo.textContent=Number(d.mon).toFixed(2)+" кВт·ч";pru.textContent=Number(d.rub).toFixed(2)+" ₽";pup.textContent=d.updated;
